@@ -1,0 +1,12 @@
+### Add a contact
+POST http://localhost:8080/contacts/add
+Content-Type: application/json
+
+{
+  "name": "Vijay Kumar",
+  "phone": "9876543210",
+  "email": "vijay@gmail.com",
+  "company": "ABC Technologies"
+}
+### Add Task Dependency
+POST http://localhost:8080/tasks/dependency?task=Design&dependentTask=Development

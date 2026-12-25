@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Contact</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div class="container">
+    <h1 th:text="${contact.id == null ? 'Add New Contact' : 'Edit Contact'}">
+        Add New Contact
+    </h1>
+
+    <form th:action="@{/contacts/save}"
+          th:object="${contact}"
+          method="post">
+
+        <input type="hidden" th:field="*{id}">
+
+        <div>
+            <label>Name</label>
+            <input type="text" th:field="*{name}" placeholder="Enter name">
+            <p class="error-message" th:errors="*{name}"></p>
+        </div>
+
+        <div>
+            <label>Phone</label>
+            <input type="text" th:field="*{phone}" placeholder="Enter phone number">
+            <p class="error-message" th:errors="*{phone}"></p>
+        </div>
+
+        <div>
+            <label>Email</label>
+            <input type="email" th:field="*{email}" placeholder="Enter email">
+            <p class="error-message" th:errors="*{email}"></p>
+        </div>
+
+        <div>
+            <label>Company</label>
+            <input type="text" th:field="*{company}" placeholder="Enter company">
+            <p class="error-message" th:errors="*{company}"></p>
+        </div>
+
+        <button type="submit"
+                th:text="${contact.id == null ? 'Save Contact' : 'Update Contact'}">
+            Save Contact
+        </button>
+
+        <a th:href="@{/contacts}">Cancel</a>
+    </form>
+</div>
+
+</body>
+</html>

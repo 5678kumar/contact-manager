@@ -1,0 +1,181 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relationship Management</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div class="container">
+
+    <h1>Relationship Management</h1>
+    <p>Connect contacts and manage their relationship weights.</p>
+
+    <hr>
+
+    <h2>Add New Relationship</h2>
+
+    <form id="relationshipForm">
+
+        <label>Contact A</label>
+        <select id="contactAId" required>
+            <option value="">Select first contact</option>
+            <option th:each="contact : ${contacts}"
+                    th:value="${contact.id}"
+                    th:text="${contact.name + ' (ID: ' + contact.id + ')'}">
+            </option>
+        </select>
+
+        <label>Contact B</label>
+        <select id="contactBId" required>
+            <option value="">Select second contact</option>
+            <option th:each="contact : ${contacts}"
+                    th:value="${contact.id}"
+                    th:text="${contact.name + ' (ID: ' + contact.id + ')'}">
+            </option>
+        </select>
+
+        <label>Relationship Weight</label>
+        <input type="number" id="weight"
+               min="1" value="4" required>
+
+        <button type="submit">Create Relationship</button>
+
+    </form>
+
+    <p id="message"></p>
+
+    <hr>
+
+    <h2>View Relationships</h2>
+
+    <label>Select Contact</label>
+
+    <select id="viewContactId">
+        <option value="">Select contact</option>
+        <option th:each="contact : ${contacts}"
+                th:value="${contact.id}"
+                th:text="${contact.name}">
+        </option>
+    </select>
+
+    <button type="button" onclick="loadRelationships()">
+        View Relationships
+    </button>
+
+    <div id="relationshipResults"></div>
+
+    <hr>
+
+    <a th:href="@{/}">Back to Dashboard</a>
+    |
+    <a th:href="@{/contacts}">View Contacts</a>
+
+</div>
+
+<script>
+    const form = document.getElementById("relationshipForm");
+
+    form.addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        const contactAId = document.getElementById("contactAId").value;
+        const contactBId = document.getElementById("contactBId").value;
+        const weight = document.getElementById("weight").value;
+        const message = document.getElementById("message");
+
+        if (contactAId === contactBId) {
+            message.textContent = "Please select two different contacts.";
+            return;
+        }
+
+        try {
+            const response = await fetch("/relationships/add", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    contactAId: Number(contactAId),
+                    contactBId: Number(contactBId),
+                    weight: Number(weight)
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error("Unable to create relationship.");
+            }
+
+            message.textContent = "Relationship created successfully!";
+            form.reset();
+
+        } catch (error) {
+            message.textContent = error.message;
+        }
+    });
+
+    async function loadRelationships() {
+        const contactId = document.getElementById("viewContactId").value;
+        const results = document.getElementById("relationshipResults");
+
+        if (!contactId) {
+            results.textContent = "Please select a contact.";
+            return;
+        }
+
+        try {
+            const response = await fetch("/relationships/" + contactId);
+
+            if (!response.ok) {
+                throw new Error("Unable to load relationships.");
+            }
+
+            const relationships = await response.json();
+
+            results.replaceChildren();
+
+            if (relationships.length === 0) {
+                results.textContent = "No relationships found.";
+                return;
+            }
+
+            const table = document.createElement("table");
+            const header = document.createElement("tr");
+
+            ["Contact A", "Contact B", "Weight"].forEach(name => {
+                const th = document.createElement("th");
+                th.textContent = name;
+                header.appendChild(th);
+            });
+
+            table.appendChild(header);
+
+            relationships.forEach(item => {
+                const row = document.createElement("tr");
+
+                [
+                    item.contactA.name,
+                    item.contactB.name,
+                    item.weight
+                ].forEach(value => {
+                    const cell = document.createElement("td");
+                    cell.textContent = value;
+                    row.appendChild(cell);
+                });
+
+                table.appendChild(row);
+            });
+
+            results.appendChild(table);
+
+        } catch (error) {
+            results.textContent = error.message;
+        }
+    }
+</script>
+
+</body>
+</html>

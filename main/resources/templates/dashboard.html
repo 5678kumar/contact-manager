@@ -1,0 +1,64 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Contact Manager - Dashboard</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div class="container">
+
+    <h1>Smart Contact Manager</h1>
+    <p>Welcome to your Contact Management Dashboard!</p>
+
+    <hr>
+
+    <!-- Dashboard Statistics -->
+    <div class="dashboard-card">
+        <h2>Total Contacts</h2>
+        <h1 th:text="${totalContacts}">0</h1>
+        <p>Contacts saved in your system</p>
+    </div>
+
+    <hr>
+
+    <!-- Navigation -->
+    <h2>Quick Actions</h2>
+
+    <div>
+        <a th:href="@{/contacts}">
+            <button type="button">View All Contacts</button>
+        </a>
+
+        <a th:href="@{/contacts/new}">
+            <button type="button">Add New Contact</button>
+        </a>
+
+        <a th:href="@{/relationships}">
+            <button type="button">Manage Relationships</button>
+        </a>
+    </div>
+
+    <hr>
+
+    <h2>Features</h2>
+    <ul>
+        <li>Add New Contacts</li>
+        <li>View All Contacts</li>
+        <li>Search Contacts</li>
+        <li>Edit Contact Details</li>
+        <li>Delete Contacts</li>
+        <li>Manage Contact Relationships</li>
+    </ul>
+
+    <hr>
+
+    <p>Smart Contact Management System</p>
+
+</div>
+
+</body>
+</html>
